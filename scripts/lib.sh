@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Shared helpers for the step scripts. Source it; don't run it.
+# Settings here are used by the scripts that source this file:
+# shellcheck disable=SC2034
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
