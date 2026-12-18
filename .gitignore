@@ -1,0 +1,9 @@
+# Google's starter app, cloned by `make setup` (your work lives here)
+lab/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/

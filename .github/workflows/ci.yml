@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Catch-up and offline tests (fake Model Armor, no cloud calls)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Get the pinned starter app into lab/
+        run: |
+          source scripts/lib.sh
+          git clone -q "$STARTER_REPO" lab
+          git -C lab -c advice.detachedHead=false checkout -q "$STARTER_COMMIT"
+      - name: Fill in the Tasks with make catch-up
+        run: make catch-up
+      - name: Tests
+        run: make test
+
+  shell:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -x scripts/*.sh
+
+  site:
+    name: Codelab site is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: make site && git diff --exit-code docs/index.html
