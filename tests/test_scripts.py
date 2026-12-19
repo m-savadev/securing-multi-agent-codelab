@@ -162,6 +162,13 @@ def test_setup_stops_when_no_project_is_selected(env):
     assert "No project selected" in r.stderr
 
 
+def test_setup_spots_a_half_finished_lab(env):
+    # The fixture's lab/ holds only .env, like a clone that was cut off.
+    r = run("00-setup.sh", env)
+    assert r.returncode != 0
+    assert "incomplete" in r.stderr and "rm -rf lab" in r.stderr
+
+
 def test_scripts_stop_when_signed_out(env):
     env["FAKE_SIGNED_OUT"] = "1"
     r = run("02-templates.sh", env)

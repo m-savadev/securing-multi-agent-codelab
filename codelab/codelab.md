@@ -398,6 +398,8 @@ Duration: 2
 | The SDP test shows `[PERSON_NAME]`-style tags | That's the inspect template's test, which only labels findings. Test on the **de-identify** template's **Test** tab, with `sensitive-data-inspector` picked |
 | The SDP test shows `Column1,Column2`, or `[redacted][redacted]` | The box reads CSV: start with a header line and leave commas out. A double tag means the inspect template lacks the name-in-email rule: `make templates` adds it |
 | `gcloud isn't signed in` | `gcloud auth login`, or click **Authorize** in Cloud Shell, then run the step again |
+| `No lab/.env yet` | `make setup` hasn't finished. Run it again from `~/securing-multi-agent-codelab` and wait for **Setup done** |
+| `lab/ is there but incomplete` | An earlier setup was cut off. `rm -rf lab && make setup` |
 | `No project selected` | `gcloud config set project YOUR_PROJECT_ID`, then `make setup` |
 | `projects//locations` anywhere | `make setup` again: it rewrites `lab/.env` from `gcloud` |
 | Everything passes, nothing is blocked | The code fails open. Look for `Model Armor check failed` in the `make run` tab, then run `make test-guard` |

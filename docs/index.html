@@ -446,6 +446,14 @@ make redteam URL=$(make url)
 <td><code>gcloud auth login</code>, or click <strong>Authorize</strong> in Cloud Shell, then run the step again</td>
 </tr>
 <tr>
+<td><code>No lab/.env yet</code></td>
+<td><code>make setup</code> hasn't finished. Run it again from <code>~/securing-multi-agent-codelab</code> and wait for <strong>Setup done</strong></td>
+</tr>
+<tr>
+<td><code>lab/ is there but incomplete</code></td>
+<td>An earlier setup was cut off. <code>rm -rf lab &amp;&amp; make setup</code></td>
+</tr>
+<tr>
 <td><code>No project selected</code></td>
 <td><code>gcloud config set project YOUR_PROJECT_ID</code>, then <code>make setup</code></td>
 </tr>

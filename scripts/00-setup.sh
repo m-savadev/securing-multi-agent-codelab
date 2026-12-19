@@ -17,6 +17,10 @@ PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(project
 gcloud config set run/region "$REGION" --quiet >/dev/null 2>&1 || true
 ok "Project $PROJECT_ID ($PROJECT_NUMBER), region $REGION"
 
+if [[ -d "$LAB" && ! -d "$LAB/.git" ]]; then
+  die "lab/ is there but incomplete: an earlier setup was cut off (a full disk or a lost connection).
+  Remove it and start again:  cd ~/securing-multi-agent-codelab && rm -rf lab && make setup"
+fi
 if [[ -d "$LAB/.git" ]]; then
   ok "Google's starter app is already in lab/ (your edits are kept)"
 else
