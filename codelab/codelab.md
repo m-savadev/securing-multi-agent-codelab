@@ -51,7 +51,16 @@ Do this at home. It saves you 10 minutes in the room.
 gcloud config set project YOUR_PROJECT_ID
 ```
 
-5. **Optional but recommended:** do the next two steps (**Set up Cloud Shell** and **Turn on the services**) now. They download packages and switch on APIs, which is the slowest part on venue Wi-Fi.
+5. **Make room in Cloud Shell.** Its home folder holds 5 GB, and the lab needs about 1.5 GB free. If you've used Cloud Shell for other workshops, check and clear space:
+
+```bash
+df -h ~
+rm -rf ~/.cache/uv ~/.cache/pip
+```
+
+Delete old workshop folders you're done with too; `du -h -d1 ~ | sort -h` shows the big ones.
+
+6. **Optional but recommended:** do the next two steps (**Set up Cloud Shell** and **Turn on the services**) now. They download packages and switch on APIs, which is the slowest part on venue Wi-Fi.
 
 !!! done "Done when"
     `gcloud config get-value project` in Cloud Shell prints your project ID.
@@ -384,6 +393,7 @@ Duration: 2
 | You see | Do this |
 | --- | --- |
 | `make: *** No rule to make target` | You're in your home folder, not the codelab's. Run `cd ~/securing-multi-agent-codelab`, then the command again |
+| `Your home disk usage is at 100%` or `No space left on device` | Cloud Shell's home holds 5 GB. `rm -rf ~/.cache/uv ~/.cache/pip`, delete old workshop folders you're done with (**Before the workshop** shows how to find them), then `make setup` again |
 | `gcloud isn't signed in` | `gcloud auth login`, or click **Authorize** in Cloud Shell, then run the step again |
 | `No project selected` | `gcloud config set project YOUR_PROJECT_ID`, then `make setup` |
 | `projects//locations` anywhere | `make setup` again: it rewrites `lab/.env` from `gcloud` |

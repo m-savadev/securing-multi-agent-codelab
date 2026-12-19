@@ -112,6 +112,13 @@
 <pre><code class="language-bash">gcloud config set project YOUR_PROJECT_ID
 </code></pre>
 <ol start="5">
+<li><strong>Make room in Cloud Shell.</strong> Its home folder holds 5 GB, and the lab needs about 1.5 GB free. If you've used Cloud Shell for other workshops, check and clear space:</li>
+</ol>
+<pre><code class="language-bash">df -h ~
+rm -rf ~/.cache/uv ~/.cache/pip
+</code></pre>
+<p>Delete old workshop folders you're done with too; <code>du -h -d1 ~ | sort -h</code> shows the big ones.</p>
+<ol start="6">
 <li><strong>Optional but recommended:</strong> do the next two steps (<strong>Set up Cloud Shell</strong> and <strong>Turn on the services</strong>) now. They download packages and switch on APIs, which is the slowest part on venue Wi-Fi.</li>
 </ol>
 <div class="admonition done">
@@ -420,6 +427,10 @@ make redteam URL=$(make url)
 <tr>
 <td><code>make: *** No rule to make target</code></td>
 <td>You're in your home folder, not the codelab's. Run <code>cd ~/securing-multi-agent-codelab</code>, then the command again</td>
+</tr>
+<tr>
+<td><code>Your home disk usage is at 100%</code> or <code>No space left on device</code></td>
+<td>Cloud Shell's home holds 5 GB. <code>rm -rf ~/.cache/uv ~/.cache/pip</code>, delete old workshop folders you're done with (<strong>Before the workshop</strong> shows how to find them), then <code>make setup</code> again</td>
 </tr>
 <tr>
 <td><code>gcloud isn't signed in</code></td>

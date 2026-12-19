@@ -38,6 +38,18 @@ set_env TEMPLATE_NAME "$(template_name)"
 ok "Saved lab/.env"
 grep -E '^(GOOGLE_CLOUD_PROJECT|TEMPLATE_NAME)=' "$ENV_FILE" | sed 's/^/    /'
 
+# Cloud Shell's home folder holds 5 GB. The lab needs about 1 GB, and a half-finished install
+# on a full disk breaks in confusing ways, so check first.
+need_kb=1500000
+[[ -d "$LAB/.venv" ]] && need_kb=300000
+free_kb="$(df -Pk "$HOME" 2>/dev/null | awk 'NR==2 {print $4}')"
+if [[ -n "$free_kb" ]] && (( free_kb < need_kb )); then
+  die "Only $((free_kb / 1024)) MB free in your home folder; this step needs about $((need_kb / 1024)) MB.
+  Clear the package caches (safe, they download again):  rm -rf ~/.cache/uv ~/.cache/pip
+  See what else is big:  du -h -d1 ~ | sort -h | tail
+  Delete old workshop folders you're done with, then run: make setup"
+fi
+
 ensure_uv
 info "Installing the agents' Python packages (about a minute the first time)"
 (cd "$LAB" && uv sync -q)
