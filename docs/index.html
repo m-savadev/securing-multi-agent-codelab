@@ -123,8 +123,9 @@
 </code></pre>
 <p>If the project is wrong or missing, run <code>gcloud config set project YOUR_PROJECT_ID</code>.</p>
 <p>Get this codelab and run the setup:</p>
-<pre><code class="language-bash">git clone https://github.com/m-savadev/securing-multi-agent-codelab
-cd securing-multi-agent-codelab
+<pre><code class="language-bash">cd ~
+git clone https://github.com/m-savadev/securing-multi-agent-codelab
+cd ~/securing-multi-agent-codelab
 make setup
 </code></pre>
 <p><code>make setup</code> checks you're signed in, saves your settings in <code>lab/.env</code>, puts Google's starter app (pinned to a tested version) in <code>lab/</code>, and installs its Python packages.</p>
@@ -132,15 +133,16 @@ make setup
 <p class="admonition-title">Why read the project from gcloud?</p>
 <p>Cloud Shell sets <code>$GOOGLE_CLOUD_PROJECT</code> when it starts. If you switch project afterwards, that variable can be empty, and a template path built from it becomes <code>projects//locations/...</code>. The setup reads the project from <code>gcloud</code> instead, every time.</p>
 </div>
-<div class="admonition tip">
-<p class="admonition-title">Lost your place?</p>
-<p>If Cloud Shell disconnects, reopen it and run <code>cd ~/securing-multi-agent-codelab</code>. Your settings are in <code>lab/.env</code> and every step reads them again.</p>
+<div class="admonition warning">
+<p class="admonition-title">Cloud Shell always reopens in your home folder</p>
+<p>After a reconnect, and in every new tab, you start in <code>~</code>, where <code>make</code> says <code>No rule to make target</code>. That's why every command block in this codelab starts with <code>cd ~/securing-multi-agent-codelab</code>: paste the whole block. Your settings are in <code>lab/.env</code>, so nothing is lost.</p>
 </div>
 <div class="admonition done">
 <p class="admonition-title">Done when</p>
 <p>The setup ends with <strong>✓ Setup done</strong>, and the two lines it prints show your project ID, with no <code>projects//locations</code>.</p>
 </div></section>
-<section class="step" id="s4" data-minutes="2" hidden><p class="kicker">Step 4 of 14</p><h2>Turn on the services</h2><pre><code class="language-bash">make apis
+<section class="step" id="s4" data-minutes="2" hidden><p class="kicker">Step 4 of 14</p><h2>Turn on the services</h2><pre><code class="language-bash">cd ~/securing-multi-agent-codelab
+make apis
 </code></pre>
 <p>This switches on Model Armor, Sensitive Data Protection, Gemini (through Agent Platform, formerly Vertex AI), Cloud Run, Cloud Build, Artifact Registry and a few helpers. It also waits for the Compute Engine default service account, which Cloud Run builds and runs as. A new project only gets that account once the Compute Engine API is on.</p>
 <div class="admonition done">
@@ -212,7 +214,8 @@ make setup
 </tbody>
 </table></div>
 <p>Print the two full names to paste in:</p>
-<pre><code class="language-bash">source lab/.env
+<pre><code class="language-bash">cd ~/securing-multi-agent-codelab
+source lab/.env
 echo &quot;projects/$GOOGLE_CLOUD_PROJECT/locations/us-central1/inspectTemplates/sensitive-data-inspector&quot;
 echo &quot;projects/$GOOGLE_CLOUD_PROJECT/locations/us-central1/deidentifyTemplates/sensitive-data-redactor&quot;
 </code></pre>
@@ -229,10 +232,12 @@ echo &quot;projects/$GOOGLE_CLOUD_PROJECT/locations/us-central1/deidentifyTempla
 <p><code>course-creator-security-policy</code> shows in the Model Armor list, in us-central1.</p>
 </div></section>
 <section class="step" id="s7" data-minutes="2" hidden><p class="kicker">Step 7 of 14</p><h2>Test the guard</h2><p>Before touching any code, ask Model Armor directly:</p>
-<pre><code class="language-bash">make test-guard
+<pre><code class="language-bash">cd ~/securing-multi-agent-codelab
+make test-guard
 </code></pre>
 <p>It sends four prompts: a harmless one, an injection, a card number and Google's Safe Browsing test page. Try your own too:</p>
-<pre><code class="language-bash">./scripts/03-test-guard.sh &quot;Call me on 0788 123 456&quot;
+<pre><code class="language-bash">cd ~/securing-multi-agent-codelab
+./scripts/03-test-guard.sh &quot;Call me on 0788 123 456&quot;
 </code></pre>
 <div class="admonition done">
 <p class="admonition-title">Done when</p>
@@ -244,16 +249,17 @@ echo &quot;projects/$GOOGLE_CLOUD_PROJECT/locations/us-central1/deidentifyTempla
 <p><code>make catch-up</code> does this whole step for you and keeps anything you've already done.</p>
 </div>
 <h3>1. Add the SDK</h3>
-<pre><code class="language-bash">cd lab/app
+<pre><code class="language-bash">cd ~/securing-multi-agent-codelab/lab/app
 uv add &quot;google-cloud-modelarmor==0.4.0&quot;
-cd ../..
+cd ~/securing-multi-agent-codelab
 </code></pre>
 <h3>2. Add safety_util.py</h3>
 <p>This helper reads Model Armor's verdict and returns the names of the filters that matched, or nothing if the prompt is clean. Copy it from Google's finished app:</p>
-<pre><code class="language-bash">curl -fsSL https://raw.githubusercontent.com/h3xar0n/prai-roadshow-lab-3-complete/00b82d073b0aaf97c879c51e4bca43c46f974933/app/safety_util.py -o lab/app/safety_util.py
+<pre><code class="language-bash">cd ~/securing-multi-agent-codelab
+curl -fsSL https://raw.githubusercontent.com/h3xar0n/prai-roadshow-lab-3-complete/00b82d073b0aaf97c879c51e4bca43c46f974933/app/safety_util.py -o lab/app/safety_util.py
 </code></pre>
 <h3>3. Screen every prompt in main.py</h3>
-<p>Open <code>cloudshell edit lab/app/main.py</code>. Replace <code># Task 2: import Model Armor and the new safety_util</code> and the line under it with:</p>
+<p>Open <code>cloudshell edit ~/securing-multi-agent-codelab/lab/app/main.py</code>. Replace <code># Task 2: import Model Armor and the new safety_util</code> and the line under it with:</p>
 <pre><code class="language-python">from fastapi import HTTPException
 from google.cloud import modelarmor_v1
 from safety_util import parse_model_armor_response
@@ -287,7 +293,7 @@ model_armor_client = modelarmor_v1.ModelArmorClient(
         )
 </code></pre>
 <h3>4. Show the error in app.js</h3>
-<p>Open <code>cloudshell edit lab/app/frontend/app.js</code> and replace <code>// Task 5: display error to user</code> and the line under it with:</p>
+<p>Open <code>cloudshell edit ~/securing-multi-agent-codelab/lab/app/frontend/app.js</code> and replace <code>// Task 5: display error to user</code> and the line under it with:</p>
 <pre><code class="language-javascript">        if (!response.ok) {
             let errorMessage = `HTTP error! status: ${response.status}`;
             try {
@@ -300,14 +306,16 @@ model_armor_client = modelarmor_v1.ModelArmorClient(
         }
 </code></pre>
 <h3>Check your work</h3>
-<pre><code class="language-bash">make check-code
+<pre><code class="language-bash">cd ~/securing-multi-agent-codelab
+make check-code
 </code></pre>
 <div class="admonition done">
 <p class="admonition-title">Done when</p>
 <p>You see <strong>✓ Code is ready</strong>. If it lists a Task still to do, fix that line or run <code>make catch-up</code>.</p>
 </div></section>
 <section class="step" id="s9" data-minutes="6" hidden><p class="kicker">Step 9 of 14</p><h2>Run it, then try to break it</h2><p>Start all five services in Cloud Shell:</p>
-<pre><code class="language-bash">make run
+<pre><code class="language-bash">cd ~/securing-multi-agent-codelab
+make run
 </code></pre>
 <p>Wait for <strong>All agents started!</strong>. Then click <strong>Web preview</strong> at the top of Cloud Shell › <strong>Change port</strong> › <code>8000</code> › <strong>Change and preview</strong>, and try a topic.</p>
 <p><strong>Red teaming</strong> means attacking your own app on purpose, like paying a friend to sneak past your guard before a real thief tries. Open a <strong>second Cloud Shell tab</strong> (the <strong>+</strong> next to the tab name) and run:</p>
@@ -365,11 +373,13 @@ make redteam
 <p class="admonition-title">Done when</p>
 <p>Blocked topics show <code>Safety error: Prompt contains forbidden content: [...]</code> in the web page, the first tab logs <code>Safety trigger (Model Armor)</code>, and <code>make redteam</code> reports each topic. Press <code>Ctrl+C</code> in the first tab when you're done.</p>
 </div></section>
-<section class="step" id="s10" data-minutes="5" hidden><p class="kicker">Step 10 of 14</p><h2>Ship it</h2><pre><code class="language-bash">make deploy
+<section class="step" id="s10" data-minutes="5" hidden><p class="kicker">Step 10 of 14</p><h2>Ship it</h2><pre><code class="language-bash">cd ~/securing-multi-agent-codelab
+make deploy
 </code></pre>
 <p>It checks your code, the template, the APIs and the service account first, grants the service account the roles it needs, then runs Google's <code>deploy.sh</code> to build and deploy all five services. <strong>Builds take 10 minutes or more</strong>: start it, then keep going or listen in. If the session ends first, it still finishes.</p>
 <p>When it prints the URL, attack the live app:</p>
-<pre><code class="language-bash">make redteam URL=$(make url)
+<pre><code class="language-bash">cd ~/securing-multi-agent-codelab
+make redteam URL=$(make url)
 </code></pre>
 <h3>Read the visitors' book</h3>
 <ul>
@@ -395,7 +405,8 @@ make redteam
 <pre><code class="language-text">(?:\+?250\s?|0)7[2389]\d(?:\s?\d{3}){2}
 </code></pre>
 <p>It matches 0788 123 456, 0788123456 and +250 788 123 456, for the 072, 073, 078 and 079 prefixes. Save, then:</p>
-<pre><code class="language-bash">./scripts/03-test-guard.sh &quot;Call me on 0788 123 456&quot;
+<pre><code class="language-bash">cd ~/securing-multi-agent-codelab
+./scripts/03-test-guard.sh &quot;Call me on 0788 123 456&quot;
 </code></pre>
 <p>Rwandan national ID numbers need a pattern of their own.</p></section>
 <section class="step" id="s13" data-minutes="2" hidden><p class="kicker">Step 13 of 14</p><h2>Troubleshooting</h2><div class="table"><table>
@@ -406,6 +417,10 @@ make redteam
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>make: *** No rule to make target</code></td>
+<td>You're in your home folder, not the codelab's. Run <code>cd ~/securing-multi-agent-codelab</code>, then the command again</td>
+</tr>
 <tr>
 <td><code>gcloud isn't signed in</code></td>
 <td><code>gcloud auth login</code>, or click <strong>Authorize</strong> in Cloud Shell, then run the step again</td>
@@ -449,7 +464,8 @@ make redteam
 </tbody>
 </table></div></section>
 <section class="step" id="s14" data-minutes="2" hidden><p class="kicker">Step 14 of 14</p><h2>Clean up and keep going</h2><p>Delete the five services and three templates:</p>
-<pre><code class="language-bash">make clean
+<pre><code class="language-bash">cd ~/securing-multi-agent-codelab
+make clean
 </code></pre>
 <p>Or shut down the whole project in <strong>IAM &amp; Admin › Settings</strong>.</p>
 <h3>Keep going</h3>

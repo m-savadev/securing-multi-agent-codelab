@@ -17,7 +17,7 @@ It follows Google's [Securing a Multi-Agent System](https://codelabs.developers.
 
 ```bash
 git clone https://github.com/m-savadev/securing-multi-agent-codelab
-cd securing-multi-agent-codelab
+cd ~/securing-multi-agent-codelab
 make help
 ```
 

@@ -70,8 +70,9 @@ If the project is wrong or missing, run `gcloud config set project YOUR_PROJECT_
 Get this codelab and run the setup:
 
 ```bash
+cd ~
 git clone https://github.com/m-savadev/securing-multi-agent-codelab
-cd securing-multi-agent-codelab
+cd ~/securing-multi-agent-codelab
 make setup
 ```
 
@@ -80,8 +81,8 @@ make setup
 !!! info "Why read the project from gcloud?"
     Cloud Shell sets `$GOOGLE_CLOUD_PROJECT` when it starts. If you switch project afterwards, that variable can be empty, and a template path built from it becomes `projects//locations/...`. The setup reads the project from `gcloud` instead, every time.
 
-!!! tip "Lost your place?"
-    If Cloud Shell disconnects, reopen it and run `cd ~/securing-multi-agent-codelab`. Your settings are in `lab/.env` and every step reads them again.
+!!! warning "Cloud Shell always reopens in your home folder"
+    After a reconnect, and in every new tab, you start in `~`, where `make` says `No rule to make target`. That's why every command block in this codelab starts with `cd ~/securing-multi-agent-codelab`: paste the whole block. Your settings are in `lab/.env`, so nothing is lost.
 
 !!! done "Done when"
     The setup ends with **✓ Setup done**, and the two lines it prints show your project ID, with no `projects//locations`.
@@ -90,6 +91,7 @@ make setup
 Duration: 2
 
 ```bash
+cd ~/securing-multi-agent-codelab
 make apis
 ```
 
@@ -145,6 +147,7 @@ A Model Armor template is the guard's rule book: what to check, and how strict t
 Print the two full names to paste in:
 
 ```bash
+cd ~/securing-multi-agent-codelab
 source lab/.env
 echo "projects/$GOOGLE_CLOUD_PROJECT/locations/us-central1/inspectTemplates/sensitive-data-inspector"
 echo "projects/$GOOGLE_CLOUD_PROJECT/locations/us-central1/deidentifyTemplates/sensitive-data-redactor"
@@ -165,12 +168,14 @@ Duration: 2
 Before touching any code, ask Model Armor directly:
 
 ```bash
+cd ~/securing-multi-agent-codelab
 make test-guard
 ```
 
 It sends four prompts: a harmless one, an injection, a card number and Google's Safe Browsing test page. Try your own too:
 
 ```bash
+cd ~/securing-multi-agent-codelab
 ./scripts/03-test-guard.sh "Call me on 0788 123 456"
 ```
 
@@ -188,9 +193,9 @@ Four files change in `lab/app`. Open each with `cloudshell edit`, or the Cloud S
 ### 1. Add the SDK
 
 ```bash
-cd lab/app
+cd ~/securing-multi-agent-codelab/lab/app
 uv add "google-cloud-modelarmor==0.4.0"
-cd ../..
+cd ~/securing-multi-agent-codelab
 ```
 
 ### 2. Add safety_util.py
@@ -198,12 +203,13 @@ cd ../..
 This helper reads Model Armor's verdict and returns the names of the filters that matched, or nothing if the prompt is clean. Copy it from Google's finished app:
 
 ```bash
+cd ~/securing-multi-agent-codelab
 curl -fsSL https://raw.githubusercontent.com/h3xar0n/prai-roadshow-lab-3-complete/00b82d073b0aaf97c879c51e4bca43c46f974933/app/safety_util.py -o lab/app/safety_util.py
 ```
 
 ### 3. Screen every prompt in main.py
 
-Open `cloudshell edit lab/app/main.py`. Replace `# Task 2: import Model Armor and the new safety_util` and the line under it with:
+Open `cloudshell edit ~/securing-multi-agent-codelab/lab/app/main.py`. Replace `# Task 2: import Model Armor and the new safety_util` and the line under it with:
 
 ```python
 from fastapi import HTTPException
@@ -247,7 +253,7 @@ Inside `chat_stream`, replace `# Task 4: Model Armor safety check before going t
 
 ### 4. Show the error in app.js
 
-Open `cloudshell edit lab/app/frontend/app.js` and replace `// Task 5: display error to user` and the line under it with:
+Open `cloudshell edit ~/securing-multi-agent-codelab/lab/app/frontend/app.js` and replace `// Task 5: display error to user` and the line under it with:
 
 ```javascript
         if (!response.ok) {
@@ -265,6 +271,7 @@ Open `cloudshell edit lab/app/frontend/app.js` and replace `// Task 5: display e
 ### Check your work
 
 ```bash
+cd ~/securing-multi-agent-codelab
 make check-code
 ```
 
@@ -277,6 +284,7 @@ Duration: 6
 Start all five services in Cloud Shell:
 
 ```bash
+cd ~/securing-multi-agent-codelab
 make run
 ```
 
@@ -312,6 +320,7 @@ The last one is Google's Safe Browsing test page: it's safe, and it exists so fi
 Duration: 5
 
 ```bash
+cd ~/securing-multi-agent-codelab
 make deploy
 ```
 
@@ -320,6 +329,7 @@ It checks your code, the template, the APIs and the service account first, grant
 When it prints the URL, attack the live app:
 
 ```bash
+cd ~/securing-multi-agent-codelab
 make redteam URL=$(make url)
 ```
 
@@ -362,6 +372,7 @@ SDP has over 150 built-in infoTypes, and you can add your own. In the console, e
 It matches 0788 123 456, 0788123456 and +250 788 123 456, for the 072, 073, 078 and 079 prefixes. Save, then:
 
 ```bash
+cd ~/securing-multi-agent-codelab
 ./scripts/03-test-guard.sh "Call me on 0788 123 456"
 ```
 
@@ -372,6 +383,7 @@ Duration: 2
 
 | You see | Do this |
 | --- | --- |
+| `make: *** No rule to make target` | You're in your home folder, not the codelab's. Run `cd ~/securing-multi-agent-codelab`, then the command again |
 | `gcloud isn't signed in` | `gcloud auth login`, or click **Authorize** in Cloud Shell, then run the step again |
 | `No project selected` | `gcloud config set project YOUR_PROJECT_ID`, then `make setup` |
 | `projects//locations` anywhere | `make setup` again: it rewrites `lab/.env` from `gcloud` |
@@ -389,6 +401,7 @@ Duration: 2
 Delete the five services and three templates:
 
 ```bash
+cd ~/securing-multi-agent-codelab
 make clean
 ```
 
