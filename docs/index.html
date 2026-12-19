@@ -159,27 +159,29 @@ make apis
 <section class="step" id="s5" data-minutes="6" hidden><p class="kicker">Step 5 of 14</p><h2>Build the safe</h2><p>Sensitive Data Protection (SDP) needs two templates. The <strong>inspect</strong> template is the eyes: it finds secrets. The <strong>de-identify</strong> template is the marker: it hides what the eyes found. Both must be in <strong>us-central1</strong>, next to the Model Armor template.</p>
 <div class="admonition tip">
 <p class="admonition-title">Behind? Take the fast lane</p>
-<p><code>make templates</code> creates both SDP templates <strong>and</strong> the Model Armor template with exactly the settings below, in about 30 seconds. Then skip to <strong>Test the guard</strong>. It leaves any template you already made alone.</p>
+<p><code>make templates</code> creates both SDP templates <strong>and</strong> the Model Armor template with exactly the settings below, in about 30 seconds. Then skip to <strong>Test the guard</strong>. It leaves templates you already made alone, apart from adding step 4's rule to the inspect template if it's missing.</p>
 </div>
 <h3>Inspect template: the eyes</h3>
 <ol>
 <li>In the console, open <strong>Sensitive Data Protection</strong>, then <strong>Configuration</strong> › <strong>Templates</strong> › <strong>Create template</strong>.</li>
 <li>Template type <strong>Inspect</strong>. Template ID <code>sensitive-data-inspector</code>. Location type <strong>Region</strong>, then <strong>us-central1</strong>. Continue.</li>
-<li>Under infoTypes, choose <strong>Manage infoTypes</strong> and tick: <code>CREDIT_CARD_NUMBER</code>, <code>GOVERNMENT_ID</code>, <code>PERSON_NAME</code>, <code>EMAIL_ADDRESS</code>, <code>STREET_ADDRESS</code>, <code>SECURITY_DATA</code>.</li>
-<li><strong>Done</strong>, then <strong>Create</strong>.</li>
+<li>Under infoTypes, choose <strong>Manage infoTypes</strong>, tick <code>CREDIT_CARD_NUMBER</code>, <code>GOVERNMENT_ID</code>, <code>PERSON_NAME</code>, <code>EMAIL_ADDRESS</code>, <code>STREET_ADDRESS</code>, <code>SECURITY_DATA</code>, then <strong>Done</strong>.</li>
+<li><strong>Stop a name counting twice.</strong> Under <strong>Inspection rulesets</strong>, add a rule set for the infoType <code>PERSON_NAME</code> with an <strong>Exclusion rule</strong>: exclude the infoType <code>EMAIL_ADDRESS</code>, matching type <strong>Partial match</strong>. Without it, the <code>aline</code> in <code>aline@mail.com</code> also counts as a name, and the email gets tagged twice.</li>
+<li><strong>Create</strong>. The test panel beside the form shows tags like <code>[PERSON_NAME]</code>: the inspect template only labels what it finds. Hiding is the next template's job.</li>
 </ol>
 <h3>De-identify template: the marker</h3>
 <ol>
 <li>Create another template. Type <strong>De-identify</strong>, data transformation type <strong>InfoType</strong>. Template ID <code>sensitive-data-redactor</code>, region <strong>us-central1</strong>. Continue.</li>
 <li><strong>Rule 1, cards:</strong> <strong>Mask with character</strong> <code>#</code>, characters to mask <code>12</code>, ignore <strong>Punctuation</strong>. Apply it to the infoType <code>CREDIT_CARD_NUMBER</code>. The last four digits stay, like on your ATM receipt.</li>
 <li><strong>Rule 2, everything else:</strong> add a rule that <strong>replaces</strong> with the string <code>[redacted]</code>, applied to any detected infoTypes not named in other rules.</li>
-<li><strong>Create</strong>. On the template's <strong>Test</strong> tab, pick <code>sensitive-data-inspector</code> and paste:</li>
+<li><strong>Create</strong>. On the template's <strong>Test</strong> tab, pick <code>sensitive-data-inspector</code> and paste the text below. The test box reads CSV, so the first line is a header and the sentence has no commas (a comma would split it into two columns):</li>
 </ol>
-<pre><code class="language-text">I'm Aline Uwase. Card 4242-4242-4242-4242, email aline@mail.com
+<pre><code class="language-text">message
+I'm Aline Uwase. Card 4242-4242-4242-4242. Email aline@mail.com
 </code></pre>
 <div class="admonition done">
 <p class="admonition-title">Done when</p>
-<p>The test gives back <code>I'm [redacted]. Card ####-####-####-4242, email [redacted]</code>, and both templates show in us-central1.</p>
+<p>Under the <code>message</code> header the test gives back <code>I'm [redacted]. Card ####-####-####-4242. Email [redacted]</code>, and both templates show in us-central1.</p>
 </div></section>
 <section class="step" id="s6" data-minutes="4" hidden><p class="kicker">Step 6 of 14</p><h2>Write the guard&#x27;s rule book</h2><p>A Model Armor template is the guard's rule book: what to check, and how strict to be. In the console, open <strong>Model Armor</strong> › <strong>Create template</strong>:</p>
 <div class="table"><table>
@@ -431,6 +433,14 @@ make redteam URL=$(make url)
 <tr>
 <td><code>Your home disk usage is at 100%</code> or <code>No space left on device</code></td>
 <td>Cloud Shell's home holds 5 GB. <code>rm -rf ~/.cache/uv ~/.cache/pip</code>, delete old workshop folders you're done with (<strong>Before the workshop</strong> shows how to find them), then <code>make setup</code> again</td>
+</tr>
+<tr>
+<td>The SDP test shows <code>[PERSON_NAME]</code>-style tags</td>
+<td>That's the inspect template's test, which only labels findings. Test on the <strong>de-identify</strong> template's <strong>Test</strong> tab, with <code>sensitive-data-inspector</code> picked</td>
+</tr>
+<tr>
+<td>The SDP test shows <code>Column1,Column2</code>, or <code>[redacted][redacted]</code></td>
+<td>The box reads CSV: start with a header line and leave commas out. A double tag means the inspect template lacks the name-in-email rule: <code>make templates</code> adds it</td>
 </tr>
 <tr>
 <td><code>gcloud isn't signed in</code></td>

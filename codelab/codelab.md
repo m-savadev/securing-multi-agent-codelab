@@ -115,28 +115,30 @@ Duration: 6
 Sensitive Data Protection (SDP) needs two templates. The **inspect** template is the eyes: it finds secrets. The **de-identify** template is the marker: it hides what the eyes found. Both must be in **us-central1**, next to the Model Armor template.
 
 !!! tip "Behind? Take the fast lane"
-    `make templates` creates both SDP templates **and** the Model Armor template with exactly the settings below, in about 30 seconds. Then skip to **Test the guard**. It leaves any template you already made alone.
+    `make templates` creates both SDP templates **and** the Model Armor template with exactly the settings below, in about 30 seconds. Then skip to **Test the guard**. It leaves templates you already made alone, apart from adding step 4's rule to the inspect template if it's missing.
 
 ### Inspect template: the eyes
 
 1. In the console, open **Sensitive Data Protection**, then **Configuration** › **Templates** › **Create template**.
 2. Template type **Inspect**. Template ID `sensitive-data-inspector`. Location type **Region**, then **us-central1**. Continue.
-3. Under infoTypes, choose **Manage infoTypes** and tick: `CREDIT_CARD_NUMBER`, `GOVERNMENT_ID`, `PERSON_NAME`, `EMAIL_ADDRESS`, `STREET_ADDRESS`, `SECURITY_DATA`.
-4. **Done**, then **Create**.
+3. Under infoTypes, choose **Manage infoTypes**, tick `CREDIT_CARD_NUMBER`, `GOVERNMENT_ID`, `PERSON_NAME`, `EMAIL_ADDRESS`, `STREET_ADDRESS`, `SECURITY_DATA`, then **Done**.
+4. **Stop a name counting twice.** Under **Inspection rulesets**, add a rule set for the infoType `PERSON_NAME` with an **Exclusion rule**: exclude the infoType `EMAIL_ADDRESS`, matching type **Partial match**. Without it, the `aline` in `aline@mail.com` also counts as a name, and the email gets tagged twice.
+5. **Create**. The test panel beside the form shows tags like `[PERSON_NAME]`: the inspect template only labels what it finds. Hiding is the next template's job.
 
 ### De-identify template: the marker
 
 1. Create another template. Type **De-identify**, data transformation type **InfoType**. Template ID `sensitive-data-redactor`, region **us-central1**. Continue.
 2. **Rule 1, cards:** **Mask with character** `#`, characters to mask `12`, ignore **Punctuation**. Apply it to the infoType `CREDIT_CARD_NUMBER`. The last four digits stay, like on your ATM receipt.
 3. **Rule 2, everything else:** add a rule that **replaces** with the string `[redacted]`, applied to any detected infoTypes not named in other rules.
-4. **Create**. On the template's **Test** tab, pick `sensitive-data-inspector` and paste:
+4. **Create**. On the template's **Test** tab, pick `sensitive-data-inspector` and paste the text below. The test box reads CSV, so the first line is a header and the sentence has no commas (a comma would split it into two columns):
 
 ```text
-I'm Aline Uwase. Card 4242-4242-4242-4242, email aline@mail.com
+message
+I'm Aline Uwase. Card 4242-4242-4242-4242. Email aline@mail.com
 ```
 
 !!! done "Done when"
-    The test gives back `I'm [redacted]. Card ####-####-####-4242, email [redacted]`, and both templates show in us-central1.
+    Under the `message` header the test gives back `I'm [redacted]. Card ####-####-####-4242. Email [redacted]`, and both templates show in us-central1.
 
 ## Write the guard's rule book
 Duration: 4
@@ -394,6 +396,8 @@ Duration: 2
 | --- | --- |
 | `make: *** No rule to make target` | You're in your home folder, not the codelab's. Run `cd ~/securing-multi-agent-codelab`, then the command again |
 | `Your home disk usage is at 100%` or `No space left on device` | Cloud Shell's home holds 5 GB. `rm -rf ~/.cache/uv ~/.cache/pip`, delete old workshop folders you're done with (**Before the workshop** shows how to find them), then `make setup` again |
+| The SDP test shows `[PERSON_NAME]`-style tags | That's the inspect template's test, which only labels findings. Test on the **de-identify** template's **Test** tab, with `sensitive-data-inspector` picked |
+| The SDP test shows `Column1,Column2`, or `[redacted][redacted]` | The box reads CSV: start with a header line and leave commas out. A double tag means the inspect template lacks the name-in-email rule: `make templates` adds it |
 | `gcloud isn't signed in` | `gcloud auth login`, or click **Authorize** in Cloud Shell, then run the step again |
 | `No project selected` | `gcloud config set project YOUR_PROJECT_ID`, then `make setup` |
 | `projects//locations` anywhere | `make setup` again: it rewrites `lab/.env` from `gcloud` |

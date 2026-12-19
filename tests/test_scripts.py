@@ -44,6 +44,8 @@ if url.endswith(":sanitizeUserPrompt"):
     if hit: results[hit] = {"result": {"matchState": "MATCH_FOUND"}}
     print(json.dumps({"sanitizationResult": {"filterResults": results}}))
     print(200, end="")
+elif method == "GET" and "/inspectTemplates/" in url and os.environ.get("FAKE_EXISTING_INSPECT"):
+    print(os.environ["FAKE_EXISTING_INSPECT"]); print(200, end="")
 elif method == "GET":
     print('{"error": {"status": "NOT_FOUND"}}'); print(404, end="")
 else:
@@ -97,6 +99,13 @@ def test_templates_are_created_with_the_codelab_settings(env):
     assert [t["name"] for t in inspect["inspectTemplate"]["inspectConfig"]["infoTypes"]] == [
         "CREDIT_CARD_NUMBER", "GOVERNMENT_ID", "PERSON_NAME", "EMAIL_ADDRESS", "STREET_ADDRESS", "SECURITY_DATA",
     ]
+    rule = inspect["inspectTemplate"]["inspectConfig"]["ruleSet"][0]
+    assert rule["infoTypes"] == [{"name": "PERSON_NAME"}]
+    assert rule["rules"][0]["exclusionRule"] == {
+        "excludeInfoTypes": {"infoTypes": [{"name": "EMAIL_ADDRESS"}]},
+        "matchingType": "MATCHING_TYPE_PARTIAL_MATCH",
+    }
+    assert not [c for c in calls(env) if c["method"] == "PATCH"]
     mask = deid["deidentifyTemplate"]["deidentifyConfig"]["infoTypeTransformations"]["transformations"][0]
     assert mask["primitiveTransformation"]["characterMaskConfig"]["numberToMask"] == 12
     f = armor["filterConfig"]
@@ -107,6 +116,31 @@ def test_templates_are_created_with_the_codelab_settings(env):
     }
     assert f["sdpSettings"]["advancedConfig"]["inspectTemplate"].endswith("/inspectTemplates/sensitive-data-inspector")
     assert all("x-goog-user-project: demo-proj" in p["headers"] for p in posts)
+
+
+def test_existing_inspect_template_gets_the_email_rule_and_keeps_the_rest(env):
+    phone = {"infoType": {"name": "RWANDA_PHONE"}, "regex": {"pattern": "07[2389]\\d{7}"}}
+    env["FAKE_EXISTING_INSPECT"] = json.dumps({
+        "name": "projects/demo-proj/locations/us-central1/inspectTemplates/sensitive-data-inspector",
+        "inspectConfig": {"infoTypes": [{"name": "PERSON_NAME"}, {"name": "EMAIL_ADDRESS"}],
+                          "customInfoTypes": [phone]}})
+    r = run("02-templates.sh", env)
+    assert r.returncode == 0, r.stderr
+    patches = [c for c in calls(env) if c["method"] == "PATCH"]
+    assert [p["url"] for p in patches] == [
+        "https://dlp.googleapis.com/v2/projects/demo-proj/locations/us-central1/inspectTemplates/sensitive-data-inspector"]
+    body = json.loads(patches[0]["data"])
+    assert body["updateMask"] == "inspectConfig"
+    config = body["inspectTemplate"]["inspectConfig"]
+    assert config["customInfoTypes"] == [phone]
+    assert config["ruleSet"][0]["rules"][0]["exclusionRule"]["matchingType"] == "MATCHING_TYPE_PARTIAL_MATCH"
+    assert "counting twice" in r.stdout
+
+    # Run again with the rule already there: nothing to patch.
+    env["FAKE_EXISTING_INSPECT"] = json.dumps({"inspectConfig": config})
+    Path(env["FAKE_LOG"]).unlink()
+    assert run("02-templates.sh", env).returncode == 0
+    assert not [c for c in calls(env) if c["method"] == "PATCH"]
 
 
 def test_test_guard_reports_each_prompt(env):
