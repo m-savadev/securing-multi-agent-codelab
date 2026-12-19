@@ -69,11 +69,27 @@ retry() {
 
 # Cloud Shell sometimes loses its sign-in after a reconnect. Stop with the fix instead of
 # failing halfway through a step.
+active_account() {
+  gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null | head -n1 || true
+}
+
 require_gcloud_auth() {
-  local account
-  account="$(gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null | head -n1 || true)"
-  [[ -n "$account" ]] || die "gcloud isn't signed in. Run: gcloud auth login
-  (in Cloud Shell, or click Authorize when Cloud Shell asks), then run this step again."
+  local account known
+  account="$(active_account)"
+  if [[ -z "$account" && "${CLOUD_SHELL:-}" == true ]]; then
+    # Cloud Shell asks you to Authorize the first time a command needs your credentials.
+    info "If Cloud Shell asks you to Authorize, click Authorize"
+    gcloud auth print-access-token >/dev/null 2>&1 || true
+    account="$(active_account)"
+  fi
+  [[ -n "$account" ]] && return 0
+  known="$(gcloud auth list --format='value(account)' 2>/dev/null | head -n1 || true)"
+  if [[ -n "$known" ]]; then
+    die "gcloud knows $known, but no account is active. Run: gcloud config set account $known
+  then run this step again."
+  fi
+  die "gcloud isn't signed in. Run: gcloud auth login  (open the link, sign in, paste the code back)
+  then run this step again."
 }
 
 # require_apis NAME...: stop if a service this step needs isn't on yet

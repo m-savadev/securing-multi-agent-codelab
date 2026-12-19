@@ -443,7 +443,11 @@ make redteam URL=$(make url)
 </tr>
 <tr>
 <td><code>gcloud isn't signed in</code></td>
-<td><code>gcloud auth login</code>, or click <strong>Authorize</strong> in Cloud Shell, then run the step again</td>
+<td><code>gcloud auth login</code>: open the link, sign in, paste the code back. Or click <strong>Authorize</strong> if Cloud Shell asks. Then run the step again</td>
+</tr>
+<tr>
+<td><code>gcloud knows …, but no account is active</code></td>
+<td>Run the <code>gcloud config set account …</code> line it prints, then the step again</td>
 </tr>
 <tr>
 <td><code>No lab/.env yet</code></td>

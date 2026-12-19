@@ -13,6 +13,7 @@ from conftest import LAB, ROOT
 
 FAKE_GCLOUD = r"""#!/usr/bin/env bash
 case "$*" in
+  "auth list --filter"*) [[ -n "${FAKE_SIGNED_OUT:-}${FAKE_INACTIVE:-}" ]] || echo "me@example.com" ;;
   "auth list"*) [[ -n "${FAKE_SIGNED_OUT:-}" ]] || echo "me@example.com" ;;
   "auth print-access-token"*) echo "tok" ;;
   "config get-value project"*) echo "${FAKE_PROJECT:-(unset)}" ;;
@@ -174,6 +175,13 @@ def test_scripts_stop_when_signed_out(env):
     r = run("02-templates.sh", env)
     assert r.returncode != 0
     assert "isn't signed in" in r.stderr
+
+
+def test_scripts_name_the_account_when_none_is_active(env):
+    env["FAKE_INACTIVE"] = "1"
+    r = run("02-templates.sh", env)
+    assert r.returncode != 0
+    assert "gcloud config set account me@example.com" in r.stderr
 
 
 def test_check_code_spots_unfinished_tasks(tmp_path):
