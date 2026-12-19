@@ -155,11 +155,10 @@ A Model Armor template is the guard's rule book: what to check, and how strict t
 | Responsible AI | Hate speech **Medium and above**, harassment **Low and above** |
 | Logging | Log sanitize operations (prompts and responses) |
 
-Print the two full names to paste in:
+Print the two full names to paste in (this works from any folder):
 
 ```bash
-cd ~/securing-multi-agent-codelab
-source lab/.env
+source ~/securing-multi-agent-codelab/lab/.env
 echo "projects/$GOOGLE_CLOUD_PROJECT/locations/us-central1/inspectTemplates/sensitive-data-inspector"
 echo "projects/$GOOGLE_CLOUD_PROJECT/locations/us-central1/deidentifyTemplates/sensitive-data-redactor"
 ```
